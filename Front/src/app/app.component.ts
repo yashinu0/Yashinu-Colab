@@ -5,6 +5,7 @@ import { MonacoEditorModule } from 'ngx-monaco-editor-v2';
 import { ExecutionService, ExecutionResult, ExecutionHistoryItem } from './execution.service';
 import { AuthService, AuthResponse } from './auth.service';
 import { environment } from '../environments/environment';
+import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 
 declare const google: any;
 
@@ -19,6 +20,7 @@ export class AppComponent implements OnInit, AfterViewInit {
   private execService = inject(ExecutionService);
   private authService = inject(AuthService);
   private ngZone = inject(NgZone);
+  private sanitizer = inject(DomSanitizer);
 
   private readonly GOOGLE_CLIENT_ID = environment.googleClientId;
   private googleInitialized = false;
@@ -50,6 +52,11 @@ export class AppComponent implements OnInit, AfterViewInit {
   history = signal<ExecutionHistoryItem[]>([]);
   isHistoryPanelOpen = signal<boolean>(false);
   isLoadingHistory = signal<boolean>(false);
+
+  // File Import/Export State
+  isFilePanelOpen = signal<boolean>(false);
+  isDragOver = false;
+  importedFileName = '';
 
   // Auth Form Fields
   authUsername = '';
@@ -302,12 +309,97 @@ export class AppComponent implements OnInit, AfterViewInit {
     this.isHistoryPanelOpen.set(false);
   }
 
-  getLanguageEmoji(lang: string): string {
-    const emojis: Record<string, string> = { python: '🐍', node: '🟢', c: '🔵' };
-    return emojis[lang] || '📄';
+  getLanguageSvg(lang: string): SafeHtml {
+    const icons: Record<string, string> = {
+      python: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="14" height="14"><path d="M12 2C6.48 2 5 4.48 5 7v1h7v1H4a2 2 0 0 0-2 2v4c0 2.52 1.48 4 5 4h1v-2c0-1.1.9-2 2-2h4a2 2 0 0 0 2-2V9c0-2.52-1.48-4-5-4zm-1 2.5a1 1 0 1 1 0 2 1 1 0 0 1 0-2z"/><path d="M12 22c5.52 0 7-2.48 7-5v-1h-7v-1h8a2 2 0 0 0 2-2v-4c0-2.52-1.48-4-5-4h-1v2a2 2 0 0 1-2 2H10a2 2 0 0 0-2 2v4c0 2.52 1.48 4 5 4zm1-2.5a1 1 0 1 1 0-2 1 1 0 0 1 0 2z"/></svg>`,
+      node: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="14" height="14"><polygon points="12 2 22 8.5 22 15.5 12 22 2 15.5 2 8.5 12 2"/><line x1="12" y1="22" x2="12" y2="15.5"/><polyline points="22 8.5 12 15.5 2 8.5"/></svg>`,
+      c: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="14" height="14"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>`
+    };
+    const svg = icons[lang] || `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="14" height="14"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>`;
+    return this.sanitizer.bypassSecurityTrustHtml(svg);
   }
 
   formatDate(dateStr: string): string {
     return new Date(dateStr).toLocaleString();
+  }
+
+  // File Panel
+  toggleFilePanel() {
+    this.isFilePanelOpen.set(!this.isFilePanelOpen());
+  }
+
+  // Drag & Drop handlers
+  onDragOver(event: DragEvent) {
+    event.preventDefault();
+    event.stopPropagation();
+    this.isDragOver = true;
+  }
+
+  onDragLeave() {
+    this.isDragOver = false;
+  }
+
+  onFileDrop(event: DragEvent) {
+    event.preventDefault();
+    event.stopPropagation();
+    this.isDragOver = false;
+    const files = event.dataTransfer?.files;
+    if (files && files.length > 0) {
+      this.readFile(files[0]);
+    }
+  }
+
+  onFileInputChange(event: Event) {
+    const input = event.target as HTMLInputElement;
+    if (input.files && input.files.length > 0) {
+      this.readFile(input.files[0]);
+      input.value = ''; // reset so same file can be re-selected
+    }
+  }
+
+  private readFile(file: File) {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const content = e.target?.result as string;
+      this.ngZone.run(() => {
+        this.code.set(content);
+        this.importedFileName = file.name;
+        // Auto-detect language from extension
+        const ext = file.name.split('.').pop()?.toLowerCase();
+        if (ext === 'py') {
+          this.selectedLanguage.set('python');
+          this.editorOptions = { ...this.editorOptions, language: 'python' };
+        } else if (ext === 'js' || ext === 'ts') {
+          this.selectedLanguage.set('node');
+          this.editorOptions = { ...this.editorOptions, language: 'javascript' };
+        } else if (ext === 'c' || ext === 'h' || ext === 'cpp') {
+          this.selectedLanguage.set('c');
+          this.editorOptions = { ...this.editorOptions, language: 'cpp' };
+        }
+      });
+    };
+    reader.readAsText(file);
+  }
+
+  // Export current code as a file
+  exportFile() {
+    const filename = this.getExportFilename();
+    const blob = new Blob([this.code()], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  getExportFilename(): string {
+    const lang = this.selectedLanguage();
+    const extensions: Record<string, string> = {
+      python: 'main.py',
+      node: 'main.js',
+      c: 'main.c'
+    };
+    return extensions[lang] || 'code.txt';
   }
 }

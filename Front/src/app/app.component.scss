@@ -147,7 +147,17 @@ body {
 }
 
 .menu-icon {
-  font-size: 1.35rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+
+  svg {
+    width: 20px;
+    height: 20px;
+    stroke: currentColor;
+  }
 }
 
 .menu-label {
@@ -227,7 +237,15 @@ body {
 }
 
 .tab-icon {
-  font-size: 0.95rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  svg {
+    width: 14px;
+    height: 14px;
+    stroke: currentColor;
+  }
 }
 
 .actions-container {
@@ -329,6 +347,17 @@ body {
   display: flex;
   align-items: center;
   gap: 0.35rem;
+
+  svg {
+    flex-shrink: 0;
+    stroke: #64748b;
+  }
+}
+
+.terminal-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .app-status-bar {
@@ -429,6 +458,13 @@ body {
   border-radius: 6px;
   background: rgba(255, 255, 255, 0.04);
   border: 1px solid rgba(255, 255, 255, 0.06);
+  display: inline-flex;
+  align-items: center;
+
+  svg {
+    stroke: currentColor;
+    flex-shrink: 0;
+  }
 }
 
 .metric-badge.success {
@@ -480,10 +516,19 @@ body {
 }
 
 .placeholder-icon {
-  font-size: 3rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   margin-bottom: 0.5rem;
-  opacity: 0.85;
-  filter: drop-shadow(0 0 10px rgba(99, 102, 241, 0.2));
+  opacity: 0.6;
+  color: #6366f1;
+  filter: drop-shadow(0 0 10px rgba(99, 102, 241, 0.3));
+
+  svg {
+    width: 44px;
+    height: 44px;
+    stroke: currentColor;
+  }
 }
 
 .terminal-placeholder h3 {
@@ -627,6 +672,14 @@ body {
   font-size: 0.8rem;
   font-weight: 600;
   border: 1px solid;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+
+  svg {
+    flex-shrink: 0;
+    stroke: currentColor;
+  }
 }
 
 .alert-error {
@@ -827,7 +880,14 @@ body {
 }
 
 .drawer-icon {
-  font-size: 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #c084fc;
+
+  svg {
+    stroke: currentColor;
+  }
 }
 
 .drawer-title h2 {
@@ -859,6 +919,11 @@ body {
   align-items: center;
   justify-content: center;
   transition: all 0.2s ease;
+
+  svg {
+    stroke: currentColor;
+    flex-shrink: 0;
+  }
 }
 
 .btn-drawer-refresh:hover, .btn-drawer-close:hover {
@@ -899,8 +964,15 @@ body {
 }
 
 .drawer-empty .empty-icon {
-  font-size: 2.5rem;
-  opacity: 0.7;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0.5;
+  color: #6366f1;
+
+  svg {
+    stroke: currentColor;
+  }
 }
 
 .drawer-empty h3 {
@@ -952,12 +1024,24 @@ body {
   font-size: 0.7rem;
   font-weight: 800;
   letter-spacing: 0.05em;
-  padding: 0.2rem 0.5rem;
+  padding: 0.2rem 0.6rem;
   border-radius: 6px;
   border: 1px solid rgba(255, 255, 255, 0.08);
   display: inline-flex;
   align-items: center;
-  gap: 0.3rem;
+  gap: 0.35rem;
+}
+
+.lang-badge-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  svg {
+    stroke: currentColor;
+    width: 12px;
+    height: 12px;
+  }
 }
 
 .lang-badge.python {
@@ -989,16 +1073,24 @@ body {
   background: none;
   border: none;
   cursor: pointer;
-  font-size: 0.95rem;
   opacity: 0.4;
   transition: all 0.2s ease;
-  padding: 2px;
+  padding: 4px;
   border-radius: 4px;
+  color: #94a3b8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  svg {
+    stroke: currentColor;
+  }
 }
 
 .btn-delete-item:hover {
   opacity: 1;
   background: rgba(239, 68, 68, 0.1);
+  color: #f87171;
   transform: scale(1.1);
 }
 
@@ -1062,6 +1154,216 @@ body {
   }
   .history-drawer {
     width: 100vw;
+  }
+}
+
+/* ============================================
+   Import / Export File Drawer
+   ============================================ */
+
+.file-drawer {
+  display: flex;
+  flex-direction: column;
+}
+
+.file-section {
+  padding: 1.25rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.file-section-title {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #94a3b8;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+
+  svg {
+    stroke: #64748b;
+    flex-shrink: 0;
+  }
+}
+
+.file-divider {
+  height: 1px;
+  background: rgba(255, 255, 255, 0.05);
+  margin: 0 1.5rem;
+}
+
+/* Drag & Drop Zone */
+.drop-zone {
+  border: 2px dashed rgba(168, 85, 247, 0.25);
+  border-radius: 14px;
+  padding: 2rem 1.5rem;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  background: rgba(168, 85, 247, 0.03);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  position: relative;
+
+  &:hover {
+    border-color: rgba(168, 85, 247, 0.55);
+    background: rgba(168, 85, 247, 0.07);
+
+    .drop-zone-icon {
+      stroke: #c084fc;
+      transform: translateY(-3px);
+    }
+  }
+
+  &.drag-over {
+    border-color: #a855f7;
+    background: rgba(168, 85, 247, 0.12);
+    box-shadow: 0 0 20px rgba(168, 85, 247, 0.15);
+
+    .drop-zone-icon {
+      stroke: #c084fc;
+      transform: translateY(-4px) scale(1.05);
+    }
+  }
+}
+
+.drop-zone-icon {
+  stroke: #475569;
+  transition: all 0.25s ease;
+}
+
+.drop-zone-text {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #cbd5e1;
+  margin-top: 0.5rem;
+}
+
+.drop-zone-hint {
+  font-size: 0.75rem;
+  color: #475569;
+}
+
+.drop-zone-link {
+  color: #a855f7;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.drop-zone-formats {
+  font-size: 0.68rem;
+  color: #334155;
+  margin-top: 0.25rem;
+}
+
+/* Import success message */
+.import-success {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.6rem 0.85rem;
+  background: rgba(34, 197, 94, 0.08);
+  border: 1px solid rgba(34, 197, 94, 0.2);
+  border-radius: 8px;
+  font-size: 0.78rem;
+  color: #86efac;
+
+  svg {
+    stroke: #4ade80;
+    flex-shrink: 0;
+  }
+
+  strong {
+    font-family: 'Fira Code', monospace;
+    color: #4ade80;
+  }
+}
+
+/* Export info panel */
+.export-info {
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.export-detail {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.6rem 0.85rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+
+  &:last-child {
+    border-bottom: none;
+  }
+}
+
+.export-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #475569;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.export-value {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #cbd5e1;
+}
+
+.export-filename {
+  font-family: 'Fira Code', monospace;
+  color: #a5b4fc;
+  font-size: 0.8rem;
+}
+
+/* Export / Download Button */
+.btn-export {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0.75rem 1rem;
+  background: linear-gradient(135deg, rgba(168, 85, 247, 0.15), rgba(99, 102, 241, 0.15));
+  border: 1px solid rgba(168, 85, 247, 0.3);
+  border-radius: 10px;
+  color: #c084fc;
+  font-size: 0.83rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+
+  svg {
+    stroke: currentColor;
+    transition: transform 0.2s ease;
+  }
+
+  &:hover {
+    background: linear-gradient(135deg, rgba(168, 85, 247, 0.25), rgba(99, 102, 241, 0.25));
+    border-color: rgba(168, 85, 247, 0.6);
+    box-shadow: 0 4px 15px rgba(168, 85, 247, 0.15);
+    color: #e9d5ff;
+
+    svg {
+      transform: translateY(2px);
+    }
+  }
+
+  &:active {
+    transform: scale(0.98);
   }
 }
 
