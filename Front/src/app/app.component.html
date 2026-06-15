@@ -1,0 +1,288 @@
+<div class="app-layout">
+  <!-- Glowing Background Orbs -->
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+
+  <!-- Slim Left Sidebar Drawer -->
+  <aside class="sidebar">
+    <div class="sidebar-top">
+      <div class="logo-circle">
+        <span class="logo-symbol">&lt;/&gt;</span>
+      </div>
+    </div>
+    
+    <div class="sidebar-menu">
+      <button class="menu-item active" title="Workspace">
+        <span class="menu-icon">💻</span>
+        <span class="menu-label">Workspace</span>
+      </button>
+      <button class="menu-item" [class.active]="isHistoryPanelOpen()" (click)="isLoggedIn() ? toggleHistoryPanel() : openAuthModal(); $event.preventDefault()" title="Execution History">
+        <span class="menu-icon">📊</span>
+        <span class="menu-label">History</span>
+      </button>
+      <button class="menu-item" title="Saved Codes">
+        <span class="menu-icon">💾</span>
+        <span class="menu-label">Saved</span>
+      </button>
+    </div>
+
+    <div class="sidebar-bottom">
+      <!-- User profile triggers or avatar -->
+      <button class="menu-item profile" *ngIf="isLoggedIn()" (click)="logout()" title="Logout ({{ currentUser()?.username }})">
+        <div class="user-avatar-small">
+          {{ currentUser()?.username?.charAt(0)?.toUpperCase() || 'U' }}
+        </div>
+      </button>
+      <button class="menu-item login" *ngIf="!isLoggedIn()" (click)="openAuthModal()" title="Sign In">
+        <span class="menu-icon">👤</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main Content Area -->
+  <main class="main-content">
+    <!-- Top Action bar / Tabs -->
+    <header class="workspace-tabs-bar">
+      <div class="tabs-container">
+        <div class="tab active">
+          <span class="tab-icon">{{ getLanguageEmoji(selectedLanguage()) }}</span>
+          <span class="tab-name">main.{{ selectedLanguage() === 'python' ? 'py' : selectedLanguage() === 'node' ? 'js' : 'c' }}</span>
+        </div>
+      </div>
+
+      <div class="actions-container">
+        <!-- Language Select -->
+        <div class="select-wrapper">
+          <select [ngModel]="selectedLanguage()" (ngModelChange)="onLanguageChange($event)" class="lang-select">
+            <option value="python">Python 3.12</option>
+            <option value="node">Node.js 20</option>
+            <option value="c">C (GCC 13)</option>
+          </select>
+        </div>
+
+        <!-- Run Button -->
+        <button (click)="runCode()" [disabled]="isRunning()" class="btn-run-action">
+          <span class="icon" *ngIf="!isRunning()">▶</span>
+          <span class="spinner" *ngIf="isRunning()"></span>
+          {{ isRunning() ? 'Running...' : 'Run' }}
+        </button>
+      </div>
+    </header>
+
+    <!-- Editor & Terminal split workspace -->
+    <div class="split-workspace">
+      <!-- Editor Panel -->
+      <div class="panel editor-panel">
+        <div class="editor-workspace">
+          <div class="line-numbers">
+            <div *ngFor="let num of [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20]" class="line-number">{{num}}</div>
+          </div>
+          <textarea 
+            [ngModel]="code()" 
+            (ngModelChange)="code.set($event)"
+            class="code-textarea"
+            spellcheck="false"
+            placeholder="Write your code here...">
+          </textarea>
+        </div>
+      </div>
+
+      <!-- Terminal Panel -->
+      <div class="panel terminal-panel">
+        <div class="panel-header">
+          <div class="panel-title-text">
+            <span class="terminal-icon">🖥️</span>
+            <span>Terminal Output</span>
+          </div>
+          
+          <div class="metrics-container" *ngIf="executionTime() !== null">
+            <div class="metric-badge" [class.success]="exitCode() === 0" [class.error]="exitCode() !== 0">
+              Exit: {{ exitCode() }}
+            </div>
+            <div class="metric-badge time">
+              ⏱️ {{ executionTime() }} ms
+            </div>
+          </div>
+        </div>
+        
+        <div class="terminal-body">
+          <textarea 
+            *ngIf="output()" 
+            [ngModel]="output()" 
+            class="terminal-textarea" 
+            readonly
+            spellcheck="false">
+          </textarea>
+          
+          <div class="terminal-placeholder" *ngIf="!output() && !isRunning()">
+            <span class="placeholder-icon">🚀</span>
+            <h3>Sandbox Ready</h3>
+            <p>Write your script and click "Run" in the top bar to run it in the Docker sandbox.</p>
+          </div>
+          
+          <div class="terminal-running" *ngIf="isRunning()">
+            <div class="loader-ring">
+              <div></div><div></div><div></div><div></div>
+            </div>
+            <h3>Spawning isolated sandbox...</h3>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Status Bar -->
+    <footer class="app-status-bar">
+      <div class="status-left">
+        <span class="status-indicator">
+          <span class="pulse-dot"></span>
+          Docker Daemon: TLS Secured
+        </span>
+        <span class="divider">|</span>
+        <span class="status-text">VM: 192.168.134.131:2375</span>
+      </div>
+      <div class="status-right">
+        <span>Lines: {{ code().split('\n').length }}</span>
+        <span class="divider">|</span>
+        <span>UTF-8</span>
+        <span class="divider">|</span>
+        <span class="text-uppercase">{{ selectedLanguage() }}</span>
+      </div>
+    </footer>
+  </main>
+
+  <!-- Interactive Auth Modal (Local + Google SSO) -->
+  <div class="modal-overlay" *ngIf="isAuthModalOpen()" (click)="closeAuthModal()">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2>{{ isRegisterMode() ? 'Create an Account' : 'Welcome Back' }}</h2>
+        <button class="btn-close-modal" (click)="closeAuthModal()">×</button>
+      </div>
+
+      <!-- Feedback Messages -->
+      <div class="alert alert-error" *ngIf="authError">
+        ⚠️ {{ authError }}
+      </div>
+      <div class="alert alert-success" *ngIf="authSuccessMessage">
+        🎉 {{ authSuccessMessage }}
+      </div>
+
+      <!-- Form -->
+      <form (submit)="handleAuthSubmit(); $event.preventDefault()" class="auth-form">
+        <div class="form-group">
+          <label for="username">Username</label>
+          <input 
+            type="text" 
+            id="username" 
+            [(ngModel)]="authUsername" 
+            name="username" 
+            required 
+            placeholder="Enter your username">
+        </div>
+
+        <div class="form-group" *ngIf="isRegisterMode()">
+          <label for="email">Email Address</label>
+          <input 
+            type="email" 
+            id="email" 
+            [(ngModel)]="authEmail" 
+            name="email" 
+            required 
+            placeholder="Enter your email">
+        </div>
+
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input 
+            type="password" 
+            id="password" 
+            [(ngModel)]="authPassword" 
+            name="password" 
+            required 
+            placeholder="••••••••">
+        </div>
+
+        <button type="submit" class="btn-submit">
+          {{ isRegisterMode() ? 'Sign Up' : 'Sign In' }}
+        </button>
+      </form>
+
+      <!-- SSO Divider -->
+      <div class="divider-text">
+        <span>OR CONTINUE WITH</span>
+      </div>
+
+      <!-- SSO Google Button (rendered by Google Identity Services) -->
+      <div id="google-btn-container" class="google-btn-wrapper"></div>
+
+      <!-- Switch Modes -->
+      <div class="modal-footer">
+        <p>
+          {{ isRegisterMode() ? 'Already have an account?' : "Don't have an account?" }}
+          <a href="#" (click)="toggleAuthMode(); $event.preventDefault()">
+            {{ isRegisterMode() ? 'Sign In instead' : 'Sign Up now' }}
+          </a>
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sliding Execution History Drawer -->
+  <div class="history-drawer-overlay" *ngIf="isHistoryPanelOpen()" (click)="toggleHistoryPanel()">
+    <div class="history-drawer" (click)="$event.stopPropagation()">
+      <div class="drawer-header">
+        <div class="drawer-title">
+          <span class="drawer-icon">📊</span>
+          <h2>Execution History</h2>
+        </div>
+        <div class="drawer-actions">
+          <button class="btn-drawer-refresh" (click)="loadHistory()" title="Refresh History">🔄</button>
+          <button class="btn-drawer-close" (click)="toggleHistoryPanel()">×</button>
+        </div>
+      </div>
+
+      <div class="drawer-body">
+        <!-- Loader -->
+        <div class="drawer-loading" *ngIf="isLoadingHistory()">
+          <div class="spinner"></div>
+          <p>Loading history...</p>
+        </div>
+
+        <!-- Empty state -->
+        <div class="drawer-empty" *ngIf="!isLoadingHistory() && history().length === 0">
+          <span class="empty-icon">📁</span>
+          <h3>No History Found</h3>
+          <p>Run code inside the workspace sandbox to automatically record your execution history here.</p>
+        </div>
+
+        <!-- History List -->
+        <div class="history-list" *ngIf="!isLoadingHistory() && history().length > 0">
+          <div *ngFor="let item of history()" class="history-item-card" (click)="loadFromHistory(item)">
+            <div class="item-header">
+              <span class="lang-badge" [class]="item.language">
+                {{ getLanguageEmoji(item.language) }} {{ item.language | uppercase }}
+              </span>
+              <span class="item-time">{{ formatDate(item.createdAt) }}</span>
+              <button class="btn-delete-item" (click)="deleteHistoryItem(item.id, $event)" title="Delete entry">
+                🗑️
+              </button>
+            </div>
+            
+            <div class="item-code-preview">
+              <code>{{ item.sourceCode.length > 80 ? (item.sourceCode.substring(0, 80) + '...') : item.sourceCode }}</code>
+            </div>
+
+            <div class="item-footer">
+              <span class="item-badge" [class.success]="item.exitCode === 0" [class.error]="item.exitCode !== 0">
+                Exit: {{ item.exitCode }}
+              </span>
+              <span class="item-badge duration">
+                ⏱️ {{ item.durationMs }} ms
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

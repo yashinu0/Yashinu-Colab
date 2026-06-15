@@ -1,0 +1,6 @@
+spring:
+  application:
+    name: yashinucolab
+  profiles:
+    active: dev
+    include: local   # ← charge application-local.yml (gitignorée, contient les secrets)

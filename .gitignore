@@ -1,0 +1,60 @@
+# Java & Spring Boot
+**/target/
+**.class
+**.jar
+**.war
+**.ear
+**/*.log
+.metadata/
+.recommenders/
+.classpath
+.project
+.settings/
+.springBeans
+.sts4-cache/
+
+# IntelliJ IDEA & Eclipse
+.idea/
+*.iml
+*.iws
+*.ipr
+out/
+
+# Node.js & Angular
+**/node_modules/
+**/dist/
+**/.angular/
+**/.sass-cache/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# OS
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+.DS_Store
+.directory
+
+# Kubernetes / Docker (local configs/secrets secrets exceptions)
+**/docker/data/
+**/.kube/config
+**/postgres-data/
+
+# ─────────────────────────────────────────────────────────
+# 🔒 SECRETS — Never commit these files
+# ─────────────────────────────────────────────────────────
+
+# Angular environment files (contain Google Client ID & API URL)
+# ➜ Copy Front/src/environments/environment.example.ts → environment.ts
+Front/src/environments/environment.ts
+Front/src/environments/environment.prod.ts
+
+# Spring Boot local secrets (contain DB credentials, Docker host IP, Google Client ID)
+# ➜ Copy Back/src/main/resources/application-local.example.yml → application-local.yml
+Back/src/main/resources/application-local.yml

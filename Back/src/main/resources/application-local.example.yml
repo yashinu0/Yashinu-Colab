@@ -1,0 +1,42 @@
+# ✅ SAFE TO COMMIT — Template. Copier vers application-local.yml et remplir.
+spring:
+  config:
+    activate:
+      on-profile: dev
+  datasource:
+    url: jdbc:postgresql://YOUR_DB_HOST:5432/yashinucolab
+    username: YOUR_DB_USERNAME
+    password: YOUR_DB_PASSWORD
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+  flyway:
+    enabled: true
+    baseline-on-migrate: true
+
+server:
+  port: 8085
+  error:
+    include-message: always
+
+docker:
+  host: tcp://YOUR_DOCKER_HOST:2375
+  tls-verify: true
+  cert-path: /path/to/docker-certs
+  limits:
+    memory-mb: 256
+    cpu-count: 1
+    timeout-seconds: 10
+
+google:
+  client-id: "YOUR_GOOGLE_CLIENT_ID_HERE"
+
+logging:
+  level:
+    org.springframework.security: INFO
+    com.codeplatform: INFO
