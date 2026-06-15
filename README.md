@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Yashinu Colab — Cloud Code Execution Platform
 
 Plateforme de développement collaboratif permettant l'exécution de code **Python**, **Node.js** et **C** dans des conteneurs Docker isolés, avec authentification Google OAuth2 et historique d'exécution persistant.
@@ -110,3 +111,6 @@ npm run start
 - Les fichiers sensibles sont listés dans `.gitignore`.
 - Les tokens JWT sont stockés en `localStorage` côté frontend.
 - Les conteneurs Docker s'exécutent avec des limites mémoire/CPU/timeout.
+=======
+# Yashinu-Colab
+>>>>>>> 8081d3afe98c37499dcca9c3727769f0550d2fcc
