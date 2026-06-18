@@ -1,0 +1,25 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: yashinucolab-backend
+  labels:
+    app: yashinucolab-backend
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: yashinucolab-backend
+  template:
+    metadata:
+      labels:
+        app: yashinucolab-backend
+    spec:
+      containers:
+        - name: backend
+          image: yashinucolab-backend:latest
+          ports:
+            - containerPort: 8080
+          env:
+            - name: SPRING_PROFILES_ACTIVE
+              value: prod
+          # Assuming Dockerfile builds the Spring Boot jar with java -jar

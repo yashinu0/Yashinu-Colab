@@ -1,0 +1,22 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: yashinucolab-frontend
+  labels:
+    app: yashinucolab-frontend
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: yashinucolab-frontend
+  template:
+    metadata:
+      labels:
+        app: yashinucolab-frontend
+    spec:
+      containers:
+        - name: frontend
+          image: yashinucolab-frontend:latest
+          ports:
+            - containerPort: 80
+          # Serve static files; assume Dockerfile uses nginx

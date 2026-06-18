@@ -1,0 +1,47 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: code-executor
+  namespace: yashinu
+  labels:
+    app.kubernetes.io/part-of: yashinucolab
+
+---
+
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: code-executor-role
+  namespace: yashinu
+  labels:
+    app.kubernetes.io/part-of: yashinucolab
+rules:
+  # Jobs: create execution jobs, check their status, clean them up
+  - apiGroups: ["batch"]
+    resources: ["jobs"]
+    verbs: ["create", "get", "list", "watch", "delete"]
+  # Pods: read pod status and logs for execution results
+  - apiGroups: [""]
+    resources: ["pods"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: [""]
+    resources: ["pods/log"]
+    verbs: ["get"]
+
+---
+
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: code-executor-binding
+  namespace: yashinu
+  labels:
+    app.kubernetes.io/part-of: yashinucolab
+subjects:
+  - kind: ServiceAccount
+    name: code-executor
+    namespace: yashinu
+roleRef:
+  kind: Role
+  name: code-executor-role
+  apiGroup: rbac.authorization.k8s.io

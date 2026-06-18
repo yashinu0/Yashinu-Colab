@@ -4,9 +4,10 @@ spring:
     activate:
       on-profile: dev
   datasource:
-    url: jdbc:postgresql://YOUR_DB_HOST:5432/yashinucolab
-    username: YOUR_DB_USERNAME
-    password: YOUR_DB_PASSWORD
+    # If using k3s PostgreSQL (NodePort on VM):
+    url: jdbc:postgresql://192.168.134.131:30432/codeplatform
+    username: codeplatform
+    password: dev_password_123
     driver-class-name: org.postgresql.Driver
   jpa:
     hibernate:
@@ -24,14 +25,24 @@ server:
   error:
     include-message: always
 
+# ── Execution Backend ────────────────────────────────────────────
+# Choose "kubernetes" to run code as k3s Jobs, or "docker" for direct Docker API.
+execution:
+  backend: kubernetes
+
+# ── Kubernetes Config (when execution.backend = kubernetes) ──────
+# Path to the kubeconfig file copied from the VM.
+# Run infra/scripts/copy-kubeconfig.ps1 to set this up.
+kubernetes:
+  kubeconfig: C:/Users/MSI/.kube/yashinu-config
+  namespace: yashinu
+
+# ── Docker Config (when execution.backend = docker) ──────────────
+# Only needed if you switch back to direct Docker execution.
 docker:
-  host: tcp://YOUR_DOCKER_HOST:2375
+  host: tcp://192.168.134.131:2375
   tls-verify: true
-  cert-path: /path/to/docker-certs
-  limits:
-    memory-mb: 256
-    cpu-count: 1
-    timeout-seconds: 10
+  cert-path: C:/docker-certs
 
 google:
   client-id: "YOUR_GOOGLE_CLIENT_ID_HERE"
@@ -40,3 +51,4 @@ logging:
   level:
     org.springframework.security: INFO
     com.codeplatform: INFO
+    io.fabric8.kubernetes: WARN

@@ -1,0 +1,19 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgres-external
+  namespace: yashinu
+  labels:
+    app: postgres
+    app.kubernetes.io/part-of: yashinucolab
+spec:
+  type: NodePort
+  selector:
+    app: postgres
+  ports:
+    - port: 5432
+      targetPort: 5432
+      # Static NodePort so your backend always connects on the same port
+      # Access from Windows PC: jdbc:postgresql://192.168.134.131:30432/codeplatform
+      nodePort: 30432
+      name: postgres

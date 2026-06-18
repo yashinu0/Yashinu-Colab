@@ -1,116 +1,74 @@
-<<<<<<< HEAD
-# Yashinu Colab — Cloud Code Execution Platform
+# Yashinu Colab
 
-Plateforme de développement collaboratif permettant l'exécution de code **Python**, **Node.js** et **C** dans des conteneurs Docker isolés, avec authentification Google OAuth2 et historique d'exécution persistant.
-
----
-
-## 🏗️ Architecture
-
-```
-Yashinu Colab/
-├── Front/          # Angular 17 frontend
-├── Back/           # Spring Boot 3 backend
-└── infra/          # Infrastructure scripts (VM setup, Docker config)
-```
+A lightweight cloud‑based code runner that executes **Python**, **Node.js** and **C** snippets in isolated Docker containers. It provides Google OAuth login, execution history, and a modern Angular front‑end.
 
 ---
 
-## 🔒 Configuration des secrets (à faire avant de lancer le projet)
-
-Les secrets ne sont **jamais** commitées. Deux fichiers de template sont fournis.
-
-### 1. Frontend Angular
-
-```bash
-# Copier le template
-cp Front/src/environments/environment.example.ts Front/src/environments/environment.ts
-```
-
-Puis éditer `Front/src/environments/environment.ts` :
-
-```typescript
-export const environment = {
-  production: false,
-  apiBaseUrl: 'http://<IP_DE_TA_VM>:8085',   // ou localhost:8085 en dev local
-  googleClientId: 'VOTRE_GOOGLE_CLIENT_ID.apps.googleusercontent.com'
-};
-```
-
-### 2. Backend Spring Boot
-
-```bash
-# Copier le template
-cp Back/src/main/resources/application-local.example.yml \
-   Back/src/main/resources/application-local.yml
-```
-
-Puis éditer `Back/src/main/resources/application-local.yml` :
-
-```yaml
-spring:
-  datasource:
-    url: jdbc:postgresql://YOUR_DB_HOST:5432/yashinucolab
-    username: YOUR_DB_USERNAME
-    password: YOUR_DB_PASSWORD
-
-docker:
-  host: tcp://YOUR_DOCKER_HOST:2375
-  cert-path: /path/to/docker-certs
-
-google:
-  client-id: "VOTRE_GOOGLE_CLIENT_ID"
-```
+## Quick Overview
+- **Frontend** – Angular 17 (stand‑alone components).
+- **Backend** – Spring Boot 3 exposing a REST API.
+- **Execution** – Code is run in short‑lived Docker containers with resource limits.
 
 ---
 
-## 🚀 Démarrage
-
-### Prérequis
-
-- Java 17+
-- Node.js 18+ / npm
-- Angular CLI (`npm install -g @angular/cli`)
-- PostgreSQL accessible (local ou VM)
-- Docker daemon accessible (TCP)
-
-### Backend
-
-```bash
-cd Back
-./mvnw spring-boot:run
-# ou avec IntelliJ : lancer CodePlatformApplication
-```
-
-### Frontend
-
-```bash
-cd Front
-npm install
-npm run start
-# → http://localhost:4200
-```
+## Infra Guide
+- **VM Setup**: Run `infra/setup_vm.sh` to provision a Debian VM, install Docker, Java, Node, and PostgreSQL.
+- **Docker**: Ensure Docker daemon is reachable via TCP (e.g., `tcp://<HOST_IP>:2375`). You can also use Docker Compose for multi‑service orchestration.
+- **SSH**: Connect with `ssh -i ~/.ssh/id_rsa user@<HOST_IP>` for manual maintenance.
+- **Environment**: Source `infra/env.sh` to export DB URL, Docker host, and other required vars.
 
 ---
 
-## 📦 Variables d'environnement — récapitulatif
+## Optional K3s Setup
+- **Install K3s**: Run `infra/k3s_install.sh` to spin up a single‑node K3s cluster.
+- **Configure**: `export KUBECONFIG=$(pwd)/infra/k3s/kubeconfig.yaml`.
+- **Deploy**: `kubectl apply -f infra/k8s/` to launch backend and frontend pods.
+- **Access**: Frontend at `http://localhost`, backend API at `http://localhost:8080`.
 
-| Fichier | Gitignorée | Ce qu'il contient |
-|---|---|---|
-| `Front/src/environments/environment.ts` | ✅ | Google Client ID, URL API backend |
-| `Front/src/environments/environment.prod.ts` | ✅ | Idem (prod) |
-| `Back/src/main/resources/application-local.yml` | ✅ | DB host/user/pass, Docker host, Google Client ID |
-| `Front/src/environments/environment.example.ts` | ❌ (commitée) | Template vide à copier |
-| `Back/src/main/resources/application-local.example.yml` | ❌ (commitée) | Template vide à copier |
+## Getting Started
+### Prerequisites
+- Java 17+, Node 18+, npm
+- Docker daemon (TCP access if running on a VM)
+- PostgreSQL (optional, for persistent history)
+
+### Setup
+1. **Frontend**
+   ```bash
+   cp Front/src/environments/environment.example.ts Front/src/environments/environment.ts
+   # Edit the file – set apiBaseUrl and googleClientId
+   ```
+2. **Backend**
+   ```bash
+   cp Back/src/main/resources/application-local.example.yml Back/src/main/resources/application-local.yml
+   # Edit the file – configure database and Docker host if needed
+   ```
+3. Run the services
+   ```bash
+   # Backend
+   cd Back
+   ./mvnw spring-boot:run
+
+   # Frontend
+   cd ../Front
+   npm install
+   npm start   # http://localhost:4200
+   ```
 
 ---
 
-## 🛡️ Sécurité
+## Environment Variables Summary
+| File | Contains |
+|---|---|
+| `Front/src/environments/environment.ts` | API URL, Google client ID |
+| `Back/src/main/resources/application-local.yml` | DB credentials, Docker host, Google client ID |
 
-- Aucun secret (IP, mot de passe, Client ID) n'est commité dans ce dépôt.
-- Les fichiers sensibles sont listés dans `.gitignore`.
-- Les tokens JWT sont stockés en `localStorage` côté frontend.
-- Les conteneurs Docker s'exécutent avec des limites mémoire/CPU/timeout.
-=======
-# Yashinu-Colab
->>>>>>> 8081d3afe98c37499dcca9c3727769f0550d2fcc
+---
+
+## Security Notes
+- Sensitive files are listed in `.gitignore`.
+- JWT tokens are stored in `localStorage` on the client.
+- Docker containers run with CPU/memory limits and a timeout.
+
+---
+
+

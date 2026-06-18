@@ -4,3 +4,12 @@ spring:
   profiles:
     active: dev
     include: local   # ← charge application-local.yml (gitignorée, contient les secrets)
+
+# Execution backend: "kubernetes" (k3s Jobs) or "docker" (direct Docker API)
+execution:
+  backend: kubernetes
+
+# Default Kubernetes config (override in application-local.yml)
+kubernetes:
+  kubeconfig: ""
+  namespace: yashinu

@@ -44,25 +44,32 @@ echo "=================================================="
 kubectl create namespace code-executor || echo "Namespace code-executor existe déjà"
 
 echo "=================================================="
-echo "6. Lancement de PostgreSQL (Docker dev)..."
+echo "6. Déploiement des ressources Kubernetes (PostgreSQL, RBAC, etc.)..."
 echo "=================================================="
-# Lance PostgreSQL en arrière-plan sur le port 5432
-docker run -d \
-  --name codeplatform-db-dev \
-  -e POSTGRES_DB=codeplatform \
-  -e POSTGRES_USER=codeplatform \
-  -e POSTGRES_PASSWORD=dev_password_123 \
-  -p 5432:5432 \
-  --restart unless-stopped \
-  postgres:16-alpine
+# Déployer toutes les ressources k8s via le script apply-all.sh
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+K8S_DIR="$(dirname "$SCRIPT_DIR")/k8s"
+if [ -f "$K8S_DIR/apply-all.sh" ]; then
+  bash "$K8S_DIR/apply-all.sh"
+else
+  echo "⚠️  apply-all.sh non trouvé dans $K8S_DIR — déployer manuellement avec 'kubectl apply -f'"
+fi
 
 echo "=================================================="
 echo "7. Informations réseau de la VM..."
 echo "=================================================="
-echo "Voici l'adresse IP de ta VM à reporter dans application.yml :"
-ip addr show | grep -E 'inet .*global' | awk '{print $2}' | cut -d/ -f1
-echo "=================================================="
+VM_IP=$(ip addr show | grep -E 'inet .*global' | awk '{print $2}' | cut -d/ -f1 | head -1)
+echo "Adresse IP de la VM : $VM_IP"
+echo ""
 echo "Vérification de l'état du cluster Kubernetes :"
 kubectl get nodes
+echo ""
+echo "Ressources déployées dans le namespace 'yashinu' :"
+kubectl get all -n yashinu
+echo ""
+echo "=================================================="
+echo "📌 Configuration pour application-local.yml (sur ton PC Windows) :"
+echo "   spring.datasource.url: jdbc:postgresql://${VM_IP}:30432/codeplatform"
+echo "   kubernetes.kubeconfig: C:/Users/MSI/.kube/yashinu-config"
 echo "=================================================="
 echo "Installation terminée ! Veuillez fermer votre terminal et vous reconnecter (ou lancer 'newgrp docker') pour activer les droits Docker."
